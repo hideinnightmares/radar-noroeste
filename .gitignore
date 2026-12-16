@@ -5,7 +5,7 @@ __pycache__/
 *.egg-info/
 
 # Local SQLite database & secrets
-data/
+/data/
 .env
 *.db
 *.db-shm
