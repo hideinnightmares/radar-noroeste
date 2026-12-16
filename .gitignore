@@ -1,0 +1,21 @@
+# Python & virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local SQLite database & secrets
+data/
+.env
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Vite build output
+frontend/node_modules/
+frontend/dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

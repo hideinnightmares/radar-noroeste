@@ -1,0 +1,88 @@
+name: Actualizar avisos y publicar en GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # Actualiza automáticamente cada 6 horas (UTC)
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Recolectar avisos locales (San Miguel, Bella Vista, Pilar y alrededores)
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python scripts/export_static.py
+
+      - name: Guardar historial actualizado de avisos en el repositorio
+        run: |
+          git config user.name "Radar Noroeste Bot"
+          git config user.email "actions@users.noreply.github.com"
+          if ! git diff --quiet frontend/public/data/jobs.json; then
+            git add frontend/public/data/jobs.json
+            git commit -m "chore: actualizar avisos [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build static web app
+        working-directory: frontend
+        env:
+          VITE_STATIC_MODE: "true"
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
