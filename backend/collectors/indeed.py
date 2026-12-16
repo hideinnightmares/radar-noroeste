@@ -96,6 +96,8 @@ async def collect_indeed(enabled_zone_groups: dict[str, bool]) -> CollectorResul
         locations.append("Bella Vista, Buenos Aires")
     if enabled_zone_groups.get("pilar", True):
         locations.append("Pilar, Buenos Aires")
+    if enabled_zone_groups.get("moreno", True):
+        locations.append("Moreno, Buenos Aires")
     if enabled_zone_groups.get("alrededores", True):
         locations.append("Tortuguitas, Buenos Aires")
 

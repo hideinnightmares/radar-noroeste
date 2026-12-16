@@ -162,6 +162,7 @@ async def build_live_payload(output_path: Path) -> dict[str, Any]:
     enabled_zones = {
         "san_miguel": True,
         "pilar": True,
+        "moreno": True,
         "alrededores": True,
         "extendida": True,
     }

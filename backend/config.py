@@ -30,6 +30,7 @@ DEFAULT_SETTINGS = {
     "enabled_zone_groups": {
         "san_miguel": True,
         "pilar": True,
+        "moreno": True,
         "alrededores": True,
         "extendida": False,
     },
@@ -37,6 +38,7 @@ DEFAULT_SETTINGS = {
         "empleos en San Miguel Buenos Aires",
         "empleos en Bella Vista Buenos Aires",
         "empleos en Pilar Buenos Aires",
+        "empleos en Moreno Buenos Aires",
     ],
     "excluded_keywords": [],
 }

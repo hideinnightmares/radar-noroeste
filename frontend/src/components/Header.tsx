@@ -53,7 +53,7 @@ export function Header({
                 Radar Noroeste
               </h1>
               <span className="hidden sm:inline-block rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 font-mono text-[11px] font-medium text-gray-600">
-                San Miguel · Bella Vista · Pilar
+                San Miguel · Bella Vista · Pilar · Moreno
               </span>
             </div>
             <p className="hidden md:block truncate text-xs text-gray-500">

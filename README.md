@@ -1,6 +1,6 @@
-# Radar Noroeste · Empleos en San Miguel, Bella Vista y Pilar
+# Radar Noroeste · Empleos en San Miguel, Bella Vista, Pilar y Moreno
 
-Página web que recopila ofertas laborales de portales argentinos (**Bumeran, ZonaJobs, Computrabajo, Indeed** y opcionalmente **Google Jobs** vía SerpApi) filtradas exclusivamente para **San Miguel, Bella Vista, Muñiz, Pilar (y Parque Industrial), Malvinas Argentinas, Tortuguitas, Grand Bourg, Los Polvorines y José C. Paz**, eliminando duplicados entre portales y descartando falsos positivos como *San Miguel del Monte* o *San Miguel de Tucumán*.
+Página web que recopila ofertas laborales de portales argentinos (**Bumeran, ZonaJobs, Computrabajo, Indeed** y opcionalmente **Google Jobs** vía SerpApi) filtradas exclusivamente para **San Miguel, Bella Vista, Muñiz, Pilar (y Parque Industrial), Moreno (Paso del Rey, Francisco Álvarez, La Reja, Trujui), Malvinas Argentinas, Tortuguitas, Grand Bourg, Los Polvorines y José C. Paz**, eliminando duplicados entre portales y descartando falsos positivos como *San Miguel del Monte*, *San Miguel de Tucumán* o *González Moreno*.
 
 ## Modo Web Compartida (GitHub Pages + GitHub Actions)
 

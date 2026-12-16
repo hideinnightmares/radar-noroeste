@@ -156,7 +156,7 @@ export function PublicPrefsModal({
                   Incluir zonas cercanas en el listado general
                 </div>
                 <p className="mt-0.5 text-[11px] text-gray-500">
-                  Suma Garín, Hurlingham, Ing. Maschwitz y Don Torcuato además de San Miguel, Bella Vista, Pilar, Malvinas Argentinas y José C. Paz.
+                  Suma Garín, Hurlingham, Ing. Maschwitz y Don Torcuato además de San Miguel, Bella Vista, Pilar, Moreno, Malvinas Argentinas y José C. Paz.
                 </p>
               </div>
             </label>

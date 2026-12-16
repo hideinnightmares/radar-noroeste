@@ -76,6 +76,8 @@ async def collect_linkedin(enabled_zone_groups: dict[str, bool]) -> CollectorRes
         locations.append("San Miguel, Buenos Aires, Argentina")
     if enabled_zone_groups.get("pilar", True):
         locations.append("Pilar, Buenos Aires, Argentina")
+    if enabled_zone_groups.get("moreno", True):
+        locations.append("Moreno, Buenos Aires, Argentina")
 
     if not locations:
         return CollectorResult(

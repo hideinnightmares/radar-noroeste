@@ -8,7 +8,7 @@ from backend.geo import normalize_text
 # Common noise prefixes/suffixes added by agencies across portals
 TITLE_NOISE_PATTERNS = [
     r"\b(?:urgente|importante|destacado|nuevo|oportunidad|zona\s+norte|zona\s+noroeste|gba\s+norte|gba\s+oeste|gba)\b",
-    r"\b(?:san\s+miguel|bella\s+vista|pilar|tortuguitas|malvinas\s+argentinas|jose\s+c\s+paz|grand\s+bourg|los\s+polvorines|del\s+viso|garin|hurlingham|parque\s+industrial)\b",
+    r"\b(?:san\s+miguel|bella\s+vista|pilar|moreno|paso\s+del\s+rey|francisco\s+alvarez|la\s+reja|trujui|tortuguitas|malvinas\s+argentinas|jose\s+c\s+paz|grand\s+bourg|los\s+polvorines|del\s+viso|garin|hurlingham|parque\s+industrial)\b",
     r"\b(?:eventual|efectivo|presencial|hibrido|remoto|full\s*time|part\s*time)\b",
 ]
 

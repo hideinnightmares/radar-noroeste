@@ -79,8 +79,8 @@ export function Sidebar({
     },
   ];
 
-  const zoneOrder = ["san_miguel", "pilar", "alrededores", "extendida"];
-  const topLocalities = (stats?.by_locality ?? []).slice(0, 12);
+  const zoneOrder = ["san_miguel", "pilar", "moreno", "alrededores", "extendida"];
+  const topLocalities = (stats?.by_locality ?? []).slice(0, 15);
 
   return (
     <div className="flex h-full flex-col gap-5">

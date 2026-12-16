@@ -82,6 +82,11 @@ QUICK_LINKS = [
         "url": "https://www.google.com/search?q=empleos+en+Pilar+Buenos+Aires&ibp=htl;jobs",
     },
     {
+        "label": "Google Jobs · Moreno",
+        "category": "Google Jobs",
+        "url": "https://www.google.com/search?q=empleos+en+Moreno+Buenos+Aires&ibp=htl;jobs",
+    },
+    {
         "label": "LinkedIn · San Miguel (15 km)",
         "category": "LinkedIn",
         "url": "https://www.linkedin.com/jobs/search/?location=San%20Miguel%2C%20Buenos%20Aires%2C%20Argentina&distance=10&sortBy=DD",
@@ -90,6 +95,11 @@ QUICK_LINKS = [
         "label": "LinkedIn · Pilar y Parque Industrial",
         "category": "LinkedIn",
         "url": "https://www.linkedin.com/jobs/search/?location=Pilar%2C%20Buenos%20Aires%2C%20Argentina&distance=10&sortBy=DD",
+    },
+    {
+        "label": "LinkedIn · Moreno",
+        "category": "LinkedIn",
+        "url": "https://www.linkedin.com/jobs/search/?location=Moreno%2C%20Buenos%20Aires%2C%20Argentina&distance=10&sortBy=DD",
     },
     {
         "label": "Oficina de Empleo · San Miguel",

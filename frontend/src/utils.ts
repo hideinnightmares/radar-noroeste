@@ -43,6 +43,7 @@ export const SOURCE_STYLE: Record<string, { bg: string; text: string; border: st
 export const ZONE_SHORT_LABELS: Record<string, string> = {
   san_miguel: "San Miguel / Bella Vista",
   pilar: "Pilar",
+  moreno: "Moreno",
   alrededores: "Malvinas / J.C. Paz",
   extendida: "Cercanos",
 };

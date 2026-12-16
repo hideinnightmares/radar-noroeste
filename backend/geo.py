@@ -101,6 +101,53 @@ LOCALITIES: tuple[LocalityDef, ...] = (
         aliases=("villa rosa",),
         bumeran_id="argentina|buenos-aires|villa-rosa",
     ),
+    # --- Partido de Moreno ---
+    LocalityDef(
+        slug="moreno",
+        display_name="Moreno",
+        zone_group="moreno",
+        aliases=("moreno", "partido de moreno", "moreno centro", "moreno sur", "moreno norte"),
+        bumeran_id="argentina|buenos-aires|moreno",
+        computrabajo_path="empleos-en-buenos-aires-gba-en-moreno",
+    ),
+    LocalityDef(
+        slug="paso-del-rey",
+        display_name="Paso del Rey",
+        zone_group="moreno",
+        aliases=("paso del rey",),
+        bumeran_id="argentina|buenos-aires|paso-del-rey",
+        computrabajo_path="empleos-en-buenos-aires-gba-en-paso-del-rey",
+    ),
+    LocalityDef(
+        slug="francisco-alvarez",
+        display_name="Francisco Álvarez",
+        zone_group="moreno",
+        aliases=("francisco alvarez",),
+        bumeran_id="argentina|buenos-aires|francisco-alvarez",
+        computrabajo_path="empleos-en-buenos-aires-gba-en-francisco-alvarez",
+    ),
+    LocalityDef(
+        slug="la-reja",
+        display_name="La Reja",
+        zone_group="moreno",
+        aliases=("la reja",),
+        bumeran_id="argentina|buenos-aires|la-reja",
+        computrabajo_path="empleos-en-buenos-aires-gba-en-la-reja",
+    ),
+    LocalityDef(
+        slug="trujui",
+        display_name="Trujui",
+        zone_group="moreno",
+        aliases=("trujui",),
+        computrabajo_path="empleos-en-buenos-aires-gba-en-trujui",
+    ),
+    LocalityDef(
+        slug="cuartel-v",
+        display_name="Cuartel V",
+        zone_group="moreno",
+        aliases=("cuartel v", "cuartel 5"),
+        bumeran_id="argentina|buenos-aires|cuartel-v",
+    ),
     # --- Alrededores inmediatos (Malvinas Argentinas & José C. Paz) ---
     LocalityDef(
         slug="malvinas-argentinas",
@@ -199,6 +246,10 @@ ZONE_GROUP_META = {
         "label": "Pilar y Parque Industrial",
         "description": "Pilar, Parque Industrial, Del Viso, Fátima, Derqui y Villa Rosa",
     },
+    "moreno": {
+        "label": "Moreno",
+        "description": "Moreno, Paso del Rey, Francisco Álvarez, La Reja, Trujui y Cuartel V",
+    },
     "alrededores": {
         "label": "Malvinas Arg. y José C. Paz",
         "description": "Tortuguitas, Grand Bourg, Los Polvorines, Pablo Nogués, Villa de Mayo y José C. Paz",
@@ -213,6 +264,10 @@ ZONE_GROUP_META = {
 FORBIDDEN_LOCATIONS = (
     "san miguel del monte",
     "san miguel de tucuman",
+    "gonzalez moreno",
+    "perito moreno",
+    "mariano moreno",
+    "santa cruz",
     "tucuman",
     "corrientes",
     "cordoba",
@@ -268,7 +323,7 @@ def classify_location(
     for bad in FORBIDDEN_LOCATIONS:
         if _contains_phrase(norm_loc, bad):
             return None
-        if bad in ("san miguel del monte", "san miguel de tucuman") and _contains_phrase(norm_title, bad):
+        if bad in ("san miguel del monte", "san miguel de tucuman", "gonzalez moreno", "perito moreno", "mariano moreno") and _contains_phrase(norm_title, bad):
             return None
 
     # 2. Match against location field first (most reliable)
