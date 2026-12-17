@@ -45,13 +45,14 @@ async def collect_jobint(
 
     headers = {
         **HTTP_HEADERS,
+        "Accept": "application/json, text/plain, */*",
         "Content-Type": "application/json",
         "x-site-id": cfg["site_id"],
         "Referer": f"https://{domain}/",
         "Origin": f"https://{domain}",
     }
 
-    sem = asyncio.Semaphore(4)
+    sem = asyncio.Semaphore(2)
     errors: list[str] = []
 
     async def _fetch_locality(client: httpx.AsyncClient, loc: LocalityDef) -> list[RawJob]:
@@ -122,7 +123,8 @@ async def collect_jobint(
                 total = int(data.get("total") or 0)
                 if (page + 1) * 25 >= total:
                     break
-                await asyncio.sleep(0.12)
+                await asyncio.sleep(0.25)
+            await asyncio.sleep(0.15)
         return loc_jobs
 
     async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:

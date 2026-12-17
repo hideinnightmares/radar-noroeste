@@ -45,6 +45,7 @@ export interface SourceSyncProgress {
   message: string;
   fetched: number;
   matched: number;
+  last_ok_at?: string | null;
 }
 
 export interface SyncRunRecord {

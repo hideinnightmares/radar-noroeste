@@ -36,19 +36,21 @@ def utc_now_iso() -> str:
     return utc_now().isoformat(timespec="seconds")
 
 
-def load_previous_jobs(path: Path) -> dict[str, dict[str, Any]]:
+def load_previous_snapshot(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     if not path.is_file():
-        return {}
+        return {}, {}
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
         items = payload.get("jobs") or []
-        return {
+        jobs_map = {
             str(item["fingerprint"]): item
             for item in items
             if isinstance(item, dict) and item.get("fingerprint")
         }
+        prev_stats = payload.get("source_stats") or {}
+        return jobs_map, prev_stats if isinstance(prev_stats, dict) else {}
     except Exception:
-        return {}
+        return {}, {}
 
 
 def is_within_retention(iso_ts: str | None, cutoff: datetime) -> bool:
@@ -154,10 +156,10 @@ async def build_live_payload(output_path: Path) -> dict[str, Any]:
     now_iso = now.isoformat(timespec="seconds")
     cutoff = now - timedelta(days=MAX_JOB_AGE_DAYS)
 
-    previous_by_fp = load_previous_jobs(output_path)
+    previous_by_fp, previous_stats = load_previous_snapshot(output_path)
     previous_fps = set(previous_by_fp.keys())
 
-    # Collect all 4 zone groups so friends can filter San Miguel/Bella Vista/Pilar by default
+    # Collect all 5 zone groups so friends can filter San Miguel/Bella Vista/Pilar/Moreno by default
     # and optionally include Garín / Hurlingham / Maschwitz with 1 click.
     enabled_zones = {
         "san_miguel": True,
@@ -176,17 +178,6 @@ async def build_live_payload(output_path: Path) -> dict[str, Any]:
         else list(DEFAULT_SETTINGS["google_jobs_queries"])
     )
 
-    coros: list[tuple[str, str, Any]] = [
-        ("bumeran", "Bumeran", collect_jobint("bumeran", localities)),
-        ("zonajobs", "ZonaJobs", collect_jobint("zonajobs", localities)),
-        ("computrabajo", "Computrabajo", collect_computrabajo(localities)),
-        ("indeed", "Indeed", collect_indeed(enabled_zones)),
-    ]
-    if serpapi_key:
-        coros.append(
-            ("google_jobs", "Google Jobs", collect_google_jobs(serpapi_key, gjobs_queries))
-        )
-
     async def _safe_run(key: str, label: str, coro: Any) -> CollectorResult:
         try:
             return await coro
@@ -198,9 +189,30 @@ async def build_live_payload(output_path: Path) -> dict[str, Any]:
                 message=f"Error temporal: {type(exc).__name__}",
             )
 
-    results: list[CollectorResult] = await asyncio.gather(
-        *(_safe_run(k, lbl, c) for k, lbl, c in coros)
-    )
+    # Run Bumeran & ZonaJobs sequentially (they share Jobint servers) to avoid burst 403s
+    async def _run_jobint_pair() -> list[CollectorResult]:
+        r_bm = await _safe_run("bumeran", "Bumeran", collect_jobint("bumeran", localities))
+        await asyncio.sleep(1.0)
+        r_zj = await _safe_run("zonajobs", "ZonaJobs", collect_jobint("zonajobs", localities))
+        return [r_bm, r_zj]
+
+    parallel_tasks: list[Any] = [
+        _run_jobint_pair(),
+        _safe_run("computrabajo", "Computrabajo", collect_computrabajo(localities)),
+        _safe_run("indeed", "Indeed", collect_indeed(enabled_zones)),
+    ]
+    if serpapi_key:
+        parallel_tasks.append(
+            _safe_run("google_jobs", "Google Jobs", collect_google_jobs(serpapi_key, gjobs_queries))
+        )
+
+    gathered = await asyncio.gather(*parallel_tasks)
+    results: list[CollectorResult] = []
+    for item in gathered:
+        if isinstance(item, list):
+            results.extend(item)
+        else:
+            results.append(item)
 
     # Start with retained jobs from previous snapshot (clearing previous is_new flag)
     merged: dict[str, dict[str, Any]] = {}
@@ -259,12 +271,14 @@ async def build_live_payload(output_path: Path) -> dict[str, Any]:
                 was_known_before_run=fp in previous_fps,
             )
 
+        prev_last_ok = (previous_stats.get(res.source) or {}).get("last_ok_at")
         source_stats[res.source] = {
             "label": res.source_label,
             "status": res.status,
             "message": res.message,
             "fetched": res.fetched,
             "matched": matched_source,
+            "last_ok_at": now_iso if res.status == "ok" else prev_last_ok,
         }
 
     if not serpapi_key:

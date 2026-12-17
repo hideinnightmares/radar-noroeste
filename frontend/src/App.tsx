@@ -504,6 +504,7 @@ export function App() {
               running={isStaticMode ? false : syncRunning}
               liveProgress={syncStatus?.live.progress ?? {}}
               latestSync={latestSyncRecord}
+              sourceCounts={stats?.by_source}
               hasSerpApiKey={Boolean(settings?.has_serpapi_key)}
               showGoogleBanner={showGoogleBanner}
               onDismissGoogleBanner={() => setShowGoogleBanner(false)}

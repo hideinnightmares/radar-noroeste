@@ -13,6 +13,7 @@ interface SyncBarProps {
   running: boolean;
   liveProgress: Record<string, SourceSyncProgress>;
   latestSync: SyncRunRecord | null;
+  sourceCounts?: Record<string, number>;
   hasSerpApiKey: boolean;
   showGoogleBanner: boolean;
   onDismissGoogleBanner: () => void;
@@ -33,6 +34,7 @@ export function SyncBar({
   running,
   liveProgress,
   latestSync,
+  sourceCounts,
   hasSerpApiKey,
   showGoogleBanner,
   onDismissGoogleBanner,
@@ -41,9 +43,11 @@ export function SyncBar({
   const activeStats = running
     ? liveProgress
     : latestSync?.source_stats ?? {};
-  const entries = Object.entries(activeStats).filter(([, info]) =>
-    isStaticMode ? info.status === "ok" : true
-  );
+  const entries = Object.entries(activeStats).filter(([key, info]) => {
+    if (!isStaticMode) return true;
+    const retainedCount = sourceCounts?.[key] ?? 0;
+    return info.status === "ok" || retainedCount > 0;
+  });
 
   return (
     <div className="space-y-3">
@@ -92,45 +96,62 @@ export function SyncBar({
                 : "Estado de fuentes:"}
             </span>
 
-            {entries.map(([key, info]) => (
-              <div
-                key={key}
-                title={info.message}
-                className="inline-flex items-center gap-1.5 text-xs text-gray-700"
-              >
-                {info.status === "running" ? (
-                  <SpinnerGap size={13} className="animate-spin text-[#0F766E]" />
-                ) : info.status === "ok" ? (
-                  <CheckCircle size={13} weight="fill" className="text-[#0F766E]" />
-                ) : info.status === "needs_api_key" || info.status === "rate_limited" ? (
-                  <WarningCircle size={13} weight="fill" className="text-amber-500" />
-                ) : (
-                  <span className={`h-2 w-2 rounded-full ${STATUS_DOT[info.status] || "bg-gray-300"}`} />
-                )}
+            {entries.map(([key, info]) => {
+              const retainedCount = sourceCounts?.[key] ?? 0;
+              const isCachedFallback =
+                isStaticMode && info.status !== "ok" && retainedCount > 0;
+              const displayCount = isStaticMode
+                ? retainedCount || info.matched
+                : info.matched;
+              const tooltip = isCachedFallback
+                ? `${info.message} Se mantienen ${retainedCount} avisos vigentes del último sync exitoso; se reintenta automáticamente en la próxima actualización.`
+                : info.message;
 
-                <span className="font-medium text-gray-800">{info.label}</span>
-                {info.status === "ok" && (
-                  <span className="font-mono text-[11px] text-gray-500">
-                    {info.matched}
-                  </span>
-                )}
-                {!isStaticMode && info.status === "needs_api_key" && (
-                  <button
-                    type="button"
-                    onClick={onOpenSettings}
-                    className="text-[11px] font-medium text-[#0F766E] underline hover:text-[#115E59] cursor-pointer"
-                  >
-                    falta clave
-                  </button>
-                )}
-                {!isStaticMode && info.status === "rate_limited" && (
-                  <span className="text-[11px] text-amber-700">limitado</span>
-                )}
-                {!isStaticMode && info.status === "disabled" && (
-                  <span className="text-[11px] text-gray-400">off</span>
-                )}
-              </div>
-            ))}
+              return (
+                <div
+                  key={key}
+                  title={tooltip}
+                  className="inline-flex items-center gap-1.5 text-xs text-gray-700"
+                >
+                  {info.status === "running" ? (
+                    <SpinnerGap size={13} className="animate-spin text-[#0F766E]" />
+                  ) : info.status === "ok" ? (
+                    <CheckCircle size={13} weight="fill" className="text-[#0F766E]" />
+                  ) : isCachedFallback ? (
+                    <CheckCircle size={13} weight="duotone" className="text-amber-500" />
+                  ) : info.status === "needs_api_key" || info.status === "rate_limited" ? (
+                    <WarningCircle size={13} weight="fill" className="text-amber-500" />
+                  ) : (
+                    <span className={`h-2 w-2 rounded-full ${STATUS_DOT[info.status] || "bg-gray-300"}`} />
+                  )}
+
+                  <span className="font-medium text-gray-800">{info.label}</span>
+                  {(info.status === "ok" || isCachedFallback) && (
+                    <span className="font-mono text-[11px] text-gray-500">
+                      {displayCount}
+                    </span>
+                  )}
+                  {isCachedFallback && (
+                    <span className="text-[10px] text-amber-700">reciente</span>
+                  )}
+                  {!isStaticMode && info.status === "needs_api_key" && (
+                    <button
+                      type="button"
+                      onClick={onOpenSettings}
+                      className="text-[11px] font-medium text-[#0F766E] underline hover:text-[#115E59] cursor-pointer"
+                    >
+                      falta clave
+                    </button>
+                  )}
+                  {!isStaticMode && info.status === "rate_limited" && (
+                    <span className="text-[11px] text-amber-700">limitado</span>
+                  )}
+                  {!isStaticMode && info.status === "disabled" && (
+                    <span className="text-[11px] text-gray-400">off</span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
